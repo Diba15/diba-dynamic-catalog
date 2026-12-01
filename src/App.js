@@ -5,45 +5,28 @@ import './output.css';
 function App() {
   // Ambil data hasil saringan dari loader di index.js
   const { categories, subCategories, brands, products, filters } = useLoaderData();
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Cari nama untuk ditampilkan di breadcrumb
   const selectedCategory = categories.find((c) => c.id === filters.category);
   const selectedSubCategory = subCategories.find((s) => s.id === filters.subcategory);
   const selectedBrand = brands.find((b) => b.id === filters.brand);
 
-  // Saat Main Category berubah -> reset subcategory & brand
-  const handleCategoryChange = (e) => {
-    const value = e.target.value;
-    setSearchParams(value ? { category: value } : {});
-  };
+  const handleFilterChange = (key, value) => {
+    const newParams = new URLSearchParams(searchParams);
 
-  // Saat Sub-Category berubah -> pertahankan category, reset brand
-  const handleSubCategoryChange = (e) => {
-    const value = e.target.value;
-    if (value) {
-      setSearchParams({ category: filters.category, subcategory: value });
-    } else {
-      setSearchParams({ category: filters.category });
-    }
-  };
+    if (value) newParams.set(key, value);
+    else newParams.delete(key);
 
-  // Saat Brand berubah -> pertahankan category & subcategory
-  const handleBrandChange = (e) => {
-    const value = e.target.value;
-    if (value) {
-      setSearchParams({
-        category: filters.category,
-        subcategory: filters.subcategory,
-        brand: value,
-      });
-    } else {
-      setSearchParams({
-        category: filters.category,
-        subcategory: filters.subcategory,
-      });
+    if (key === "category") {
+      newParams.delete("subcategory");
+      newParams.delete("brand");
+    } else if (key === "subcategory") {
+      newParams.delete("brand");
     }
-  };
+
+    setSearchParams(newParams);
+  }
 
   // Tombol Reset Filter -> kosongkan URL params
   const handleReset = () => {
@@ -61,7 +44,7 @@ function App() {
           <select
             name="category"
             value={filters.category}
-            onChange={handleCategoryChange}
+            onChange={(e) => handleFilterChange("category", e.target.value)}
             className="rounded border p-2"
           >
             <option value="">Select Main Category</option>
@@ -76,7 +59,7 @@ function App() {
           <select
             name="subcategory"
             value={filters.subcategory}
-            onChange={handleSubCategoryChange}
+            onChange={(e) => handleFilterChange("subcategory", e.target.value)}
             disabled={!filters.category}
             className="rounded border p-2 disabled:bg-gray-100 disabled:text-gray-400"
           >
@@ -92,7 +75,7 @@ function App() {
           <select
             name="brand"
             value={filters.brand}
-            onChange={handleBrandChange}
+            onChange={(e) => handleFilterChange("brand", e.target.value)}
             disabled={!filters.subcategory}
             className="rounded border p-2 disabled:bg-gray-100 disabled:text-gray-400"
           >
