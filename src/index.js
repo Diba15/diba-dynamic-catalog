@@ -16,25 +16,25 @@ function loader({ request }) {
   const rawSubCategory = url.searchParams.get("subcategory") || "";
   const rawBrand = url.searchParams.get("brand") || "";
 
-  // Proses filtering data berdasarkan query params untuk subcategory dan brand
+  // Ambil sub-kategori milik kategori yang dipilih
   const subCategories = category
     ? data.subCategories.filter((item) => item.categoryId === category)
     : [];
 
-  // Validasi subcategory dan brand berdasarkan data yang ada
+  // Abaikan subcategory dari URL jika tidak termasuk dalam kategori terpilih
   const subcategory = subCategories.some((item) => item.id === rawSubCategory)
     ? rawSubCategory
     : "";
 
-  // Jika subcategory valid, filter brands berdasarkan subcategory, jika tidak, kosongkan brands
+  // Ambil brand milik sub-kategori yang valid
   const brands = subcategory
     ? data.brands.filter((item) => item.subCategoryId === subcategory)
     : [];
 
-  // Validasi brand berdasarkan data yang ada
+  // Abaikan brand dari URL jika tidak termasuk dalam sub-kategori terpilih
   const brand = brands.some((item) => item.id === rawBrand) ? rawBrand : "";
 
-  // Filter produk berdasarkan category, subcategory, dan brand yang valid
+  // Saring produk mulai dari filter paling spesifik (brand -> subcategory -> category)
   let products = data.products;
   if (brand) {
     products = products.filter((item) => item.brandId === brand);
