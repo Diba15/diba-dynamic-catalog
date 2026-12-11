@@ -16,9 +16,14 @@ async function loader({ request }) {
 
   // Ambil query params dari URL
   const url = new URL(request.url);
-  const category = url.searchParams.get("category") || "";
+  const rawCategory = url.searchParams.get("category") || "";
   const rawSubCategory = url.searchParams.get("subcategory") || "";
   const rawBrand = url.searchParams.get("brand") || "";
+
+  // Abaikan category dari URL jika tidak valid
+  const category = data.categories.some((item) => item.id === rawCategory)
+    ? rawCategory
+    : "";
 
   // Ambil sub-kategori milik kategori yang dipilih
   const subCategories = category
