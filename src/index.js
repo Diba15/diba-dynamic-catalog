@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css';
+import './style/index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -9,7 +9,11 @@ import data from './data/data.json';
 /**
  * Loader function untuk mengambil data dari data.json dan memfilter produk berdasarkan query params
  */
-function loader({ request }) {
+async function loader({ request }) {
+
+  // Simulasi delay fetch data dari server
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
   // Ambil query params dari URL
   const url = new URL(request.url);
   const category = url.searchParams.get("category") || "";
@@ -22,13 +26,13 @@ function loader({ request }) {
     : [];
 
   // Abaikan subcategory dari URL jika tidak termasuk dalam kategori terpilih
-  const subcategory = subCategories.some((item) => item.id === rawSubCategory)
+  const subCategory = subCategories.some((item) => item.id === rawSubCategory)
     ? rawSubCategory
     : "";
 
   // Ambil brand milik sub-kategori yang valid
-  const brands = subcategory
-    ? data.brands.filter((item) => item.subCategoryId === subcategory)
+  const brands = subCategory
+    ? data.brands.filter((item) => item.subCategoryId === subCategory)
     : [];
 
   // Abaikan brand dari URL jika tidak termasuk dalam sub-kategori terpilih
@@ -38,7 +42,7 @@ function loader({ request }) {
   let products = data.products;
   if (brand) {
     products = products.filter((item) => item.brandId === brand);
-  } else if (subcategory) {
+  } else if (subCategory ) {
     const validBrandIds = brands.map((b) => b.id);
     products = products.filter((item) => validBrandIds.includes(item.brandId));
   } else if (category) {
@@ -54,7 +58,7 @@ function loader({ request }) {
     subCategories,
     brands,
     products,
-    filters: { category, subcategory, brand },
+    filters: { category, subcategory: subCategory, brand },
   };
 }
 
@@ -63,7 +67,10 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
-    loader: loader
+    loader: loader,
+    hydrateFallbackElement: (
+      <div className="p-6 text-center text-gray-600">Loading catalog...</div>
+    ),
   }
 ]);
 

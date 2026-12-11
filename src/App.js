@@ -1,17 +1,23 @@
-import { useLoaderData, useSearchParams } from 'react-router-dom';
+import { useLoaderData, useNavigation, useSearchParams } from 'react-router-dom';
 import ProductCard from "./components/ProductCard.jsx";
-import './output.css';
+import CustomSelect from "./components/CustomSelect.jsx";
+import './style/output.css';
 
 function App() {
   // Ambil data hasil saringan dari loader di index.js
   const { categories, subCategories, brands, products, filters } = useLoaderData();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigation = useNavigation();
+
+  // Tampilkan loading state ketika sedang menunggu data dari loader
+  const isLoading = navigation.state === "loading";
 
   // Cari nama untuk ditampilkan di breadcrumb
   const selectedCategory = categories.find((c) => c.id === filters.category);
   const selectedSubCategory = subCategories.find((s) => s.id === filters.subcategory);
   const selectedBrand = brands.find((b) => b.id === filters.brand);
 
+  // Fungsi untuk mengubah query params di URL ketika filter berubah
   const handleFilterChange = (key, value) => {
     const newParams = new URLSearchParams(searchParams);
 
@@ -33,6 +39,26 @@ function App() {
     setSearchParams({});
   };
 
+  let productsContent;
+
+  if (isLoading) {
+    productsContent = (
+      <div className="col-span-full text-center text-gray-500">
+        Loading products...
+      </div>
+    );
+  } else if (products.length > 0) {
+    productsContent = products.map((product) => (
+      <ProductCard key={product.id} product={product} />
+    ));
+  } else {
+    productsContent = (
+      <div className="col-span-full text-center text-gray-500">
+        No products found.
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-5xl space-y-6">
@@ -41,51 +67,33 @@ function App() {
         {/* Filter Controls */}
         <div className="grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow sm:grid-cols-4">
           {/* Wajib name="category" */}
-          <select
+          <CustomSelect
             name="category"
             value={filters.category}
             onChange={(e) => handleFilterChange("category", e.target.value)}
-            className="rounded border p-2"
-          >
-            <option value="">Select Main Category</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+            placeholder="Select Main Category"
+            options={categories}
+          />
 
           {/* Wajib name="subcategory", disabled kalau category belum dipilih */}
-          <select
+          <CustomSelect
             name="subcategory"
             value={filters.subcategory}
             onChange={(e) => handleFilterChange("subcategory", e.target.value)}
+            placeholder="Select Sub-Category"
+            options={subCategories}
             disabled={!filters.category}
-            className="rounded border p-2 disabled:bg-gray-100 disabled:text-gray-400"
-          >
-            <option value="">Select Sub-Category</option>
-            {subCategories.map((sub) => (
-              <option key={sub.id} value={sub.id}>
-                {sub.name}
-              </option>
-            ))}
-          </select>
+          />
 
           {/* Wajib name="brand", disabled kalau subcategory belum dipilih */}
-          <select
+          <CustomSelect
             name="brand"
             value={filters.brand}
             onChange={(e) => handleFilterChange("brand", e.target.value)}
+            placeholder="Select Brand"
+            options={brands}
             disabled={!filters.subcategory}
-            className="rounded border p-2 disabled:bg-gray-100 disabled:text-gray-400"
-          >
-            <option value="">Select Brand</option>
-            {brands.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+          />
 
           <button
             type="button"
@@ -106,9 +114,7 @@ function App() {
 
         {/* Product List: wajib dibungkus tag <section> */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard product={product} />
-          ))}
+          {productsContent}
         </section>
       </div>
     </div>

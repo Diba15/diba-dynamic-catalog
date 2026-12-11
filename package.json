@@ -19,7 +19,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "style": "tailwindcss -i ./src/App.css -o ./src/output.css --watch",
+    "style": "tailwindcss -i ./src/style/App.css -o ./src/style/output.css --watch",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
