@@ -58,6 +58,32 @@ async function loader({ request }) {
     products = products.filter((item) => validBrandIds.includes(item.brandId));
   }
 
+  // Kalau diperlukan validasi URL params yang lebih ketat
+  // // Cek apakah ada parameter di URL yang tidak valid atau tidak cocok dengan parent-nya
+  // const isInvalidFilter =
+  //   rawCategory !== category ||
+  //   rawSubCategory !== subCategory ||
+  //   rawBrand !== brand;
+
+  // // Jika ada ID tidak valid di URL, kosongkan produk; jika valid, saring seperti biasa
+  // let products = [];
+
+  // if (!isInvalidFilter) {
+  //   products = data.products;
+  //   if (brand) {
+  //     products = products.filter((item) => item.brandId === brand);
+  //   } else if (subCategory) {
+  //     const validBrandIds = brands.map((b) => b.id);
+  //     products = products.filter((item) => validBrandIds.includes(item.brandId));
+  //   } else if (category) {
+  //     const validSubIds = subCategories.map((s) => s.id);
+  //     const validBrandIds = data.brands
+  //       .filter((b) => validSubIds.includes(b.subCategoryId))
+  //       .map((b) => b.id);
+  //     products = products.filter((item) => validBrandIds.includes(item.brandId));
+  //   }
+  // }
+
   return {
     categories: data.categories,
     subCategories,
